@@ -1,0 +1,93 @@
+---
+import { Font } from 'astro:assets';
+import { CARD } from '../art/geometry.ts';
+import { logoSvg } from '../art/logo.ts';
+import { brand, profileUrl } from '../brand.ts';
+import { season } from './build.ts';
+import { cssVars, themeVars } from './theme.ts';
+import './styles.css';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  noindex?: boolean;
+  ogImage?: { url: string; width: number; height: number; alt: string };
+  jsonLd?: Record<string, unknown>;
+}
+
+const { title, description, canonicalPath, noindex = false, ogImage, jsonLd } = Astro.props;
+const canonical = canonicalPath ? new URL(canonicalPath, Astro.site).href : undefined;
+const logo = logoSvg({ background: 'var(--bg)', accent: 'var(--accent)' });
+---
+
+<!doctype html>
+<html lang="en" style={{ ...themeVars(season), ...cssVars(CARD, 'card-') }}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta name="robots" content={noindex ? 'noindex' : 'index, follow, max-image-preview:large'} />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content={season.background} />
+    <Font cssVariable="--font-burbank" preload />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    {!noindex && (
+      <>
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content={brand.name} />
+        <meta property="og:locale" content="en_US" />
+        {canonical && <meta property="og:url" content={canonical} />}
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        {ogImage && (
+          <>
+            <meta property="og:image" content={ogImage.url} />
+            <meta property="og:image:type" content="image/png" />
+            <meta property="og:image:width" content={String(ogImage.width)} />
+            <meta property="og:image:height" content={String(ogImage.height)} />
+            <meta property="og:image:alt" content={ogImage.alt} />
+          </>
+        )}
+        <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+        <meta name="twitter:site" content={`@${brand.handle}`} />
+        <meta name="twitter:creator" content={`@${brand.handle}`} />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        {ogImage && (
+          <>
+            <meta name="twitter:image" content={ogImage.url} />
+            <meta name="twitter:image:alt" content={ogImage.alt} />
+          </>
+        )}
+      </>
+    )}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replaceAll('<', '\\u003c')} />}
+  </head>
+  <body>
+    <canvas class="sand" aria-hidden="true"></canvas>
+    <header class="band top">
+      <div>
+        <a class="brand" href="/" aria-current={canonicalPath === '/' ? 'page' : undefined}>
+          <span aria-hidden="true" set:html={logo} />
+          {brand.name}
+        </a>
+        <a class="social" href={profileUrl} target="_blank" rel="noopener me" aria-label={`@${brand.handle} on X`}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.6l5.24 6.93zm-1.29 19.5h2.04L6.49 3.24H4.3z"></path>
+          </svg>
+        </a>
+      </div>
+    </header>
+    <slot />
+    <footer class="band bottom" data-nosnippet>
+      <p>Not affiliated with Epic Games.</p>
+    </footer>
+    <script src="./sand.ts"></script>
+  </body>
+</html>

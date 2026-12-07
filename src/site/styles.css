@@ -1,0 +1,320 @@
+:root {
+  color-scheme: dark;
+  --text: #fff;
+  --muted: rgb(255 255 255 / 55%);
+  --band: color-mix(in oklab, var(--bg), black 45%);
+  --gutter: clamp(0.75rem, 4vw, 3rem);
+  /* Page width, and the inset that lines header and footer up with the card's frame. */
+  --content: min(100% - 2 * var(--gutter), 64rem);
+  --frame-inset: calc(var(--content) * var(--card-frame) / var(--card-width));
+  --ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: var(--font-burbank);
+  background: var(--bg);
+  color: var(--text);
+  font: 400 1rem/1.5 var(--ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+body {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+  margin: 0;
+}
+
+h1,
+p {
+  margin: 0;
+  font-weight: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.sand,
+.sparks {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sand {
+  z-index: -1;
+}
+
+/* Header and footer: dark bands whose inner edges share one slant, like the cuts in the F. */
+.band {
+  --slant: clamp(0.75rem, 2vw, 1.5rem);
+  background: var(--band);
+}
+
+.band > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: var(--content);
+  margin-inline: auto;
+  padding: 1.1rem var(--frame-inset);
+}
+
+.top {
+  padding-bottom: var(--slant);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - var(--slant)));
+}
+
+.bottom {
+  padding-top: var(--slant);
+  clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 100%);
+}
+
+.bottom > * {
+  justify-content: center;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--display);
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.brand svg {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+}
+
+.social svg {
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: currentColor;
+}
+
+/*
+ * The live card is the post image, drawn from its geometry. --px is one image pixel across and --py one down; --py stops
+ * shrinking on narrow screens, so there the card grows taller than the image rather than its bar becoming a sliver.
+ */
+.season {
+  --px: calc(100cqw / var(--card-width));
+  --py: max(var(--px), 0.27px);
+  container-type: inline-size;
+  align-self: center;
+  width: var(--content);
+  margin-inline: auto;
+  padding-block: clamp(2.5rem, 8vh, 5rem);
+}
+
+.card {
+  position: relative;
+  height: calc(var(--card-height) * var(--py));
+}
+
+.card::before {
+  position: absolute;
+  inset: calc(var(--card-frame) * var(--py)) calc(var(--card-frame) * var(--px));
+  border-inline: calc(var(--card-line) * var(--py)) solid var(--accent);
+  background: var(--bg);
+  content: '';
+}
+
+.edge {
+  position: absolute;
+  inset-inline: calc(var(--card-frame) * var(--px));
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  height: calc(var(--card-line) * var(--py));
+  font-family: var(--display);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.edge::before,
+.edge::after {
+  flex: 1;
+  align-self: stretch;
+  background: var(--accent);
+  content: '';
+}
+
+.edge > *,
+.percent > * {
+  text-box: trim-both cap alphabetic;
+}
+
+.title {
+  top: calc(var(--card-frame) * var(--py));
+  font-size: calc(var(--card-title) * var(--py));
+}
+
+.handle {
+  bottom: calc(var(--card-frame) * var(--py));
+  font-size: max(calc(var(--card-footer) * var(--py)), 0.65rem);
+}
+
+.handle a {
+  color: var(--muted);
+}
+
+.handle a:hover {
+  color: var(--accent);
+}
+
+.bar {
+  position: absolute;
+  inset: calc(var(--card-bar) * var(--py)) calc(var(--card-bar) * var(--px));
+  overflow: hidden;
+  background: var(--card-track);
+}
+
+.fill {
+  --bevel-size: calc(var(--card-bevel) * var(--py));
+  height: 100%;
+  background: var(--accent);
+  box-shadow:
+    inset 0 var(--bevel-size) var(--card-highlight),
+    inset 0 calc(-1 * var(--bevel-size)) var(--card-shadow);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+}
+
+/* Light over the track and dark over the fill, split where the fill ends. */
+.percent {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(90deg, var(--bg) calc(var(--progress, 0) * 100%), var(--text) 0);
+  background-clip: text;
+  color: transparent;
+  font-family: var(--display);
+  font-size: calc(72 * var(--py));
+  line-height: 1;
+}
+
+.percent small {
+  font-size: 0.6em;
+}
+
+.time {
+  margin-top: clamp(1.5rem, 4vw, 2.25rem);
+  text-align: center;
+}
+
+.countdown {
+  display: flex;
+  justify-content: center;
+  gap: 0.35em;
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 5vw, 2.25rem);
+  line-height: 1;
+}
+
+.when {
+  margin-top: 0.6rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.when time {
+  color: var(--text);
+}
+
+.unit {
+  margin-left: 0.04em;
+  color: var(--muted);
+  font-size: 0.6em;
+}
+
+.digits > span {
+  display: inline-block;
+  width: 0.6em;
+  text-align: center;
+}
+
+.digits > .dot {
+  width: 0.26em;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.lost {
+  align-self: center;
+  text-align: center;
+}
+
+.lost h1 {
+  margin-bottom: 1rem;
+  font: 2.5rem/1 var(--display);
+  text-transform: uppercase;
+}
+
+.lost a {
+  color: var(--muted);
+}
+
+.intro {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+
+/* Until the intro hands over, the card and countdown wait hidden; without script, they show as they are. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .card::before,
+  .card > *,
+  .time {
+    transition:
+      opacity 0.4s ease,
+      translate 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .season:not(.ready) .card::before,
+  .season:not(.ready) .card > :not(.intro),
+  .season:not(.ready) .time {
+    opacity: 0;
+  }
+
+  .season:not(.ready) .time {
+    translate: 0 0.5rem;
+  }
+}

@@ -1,0 +1,73 @@
+---
+import { OG } from '../../art/og.ts';
+import { brand, profileUrl } from '../../brand.ts';
+import { builtAt, ogImageUrl, phase, season } from '../build.ts';
+import Layout from '../Layout.astro';
+import { formatUtcDate, ogImageAlt, pageDescription, pageTitle, phaseLabel, structuredData } from '../seo.ts';
+
+const target = new Date(phase === 'upcoming' ? season.start : season.end);
+const ended = phase === 'ended';
+const units = ['d', 'h', 'm', 's'];
+---
+
+<Layout
+  title={pageTitle(season, phase)}
+  description={pageDescription(season, phase)}
+  canonicalPath="/"
+  ogImage={{ url: ogImageUrl, width: OG.width, height: OG.height, alt: ogImageAlt(season, phase) }}
+  jsonLd={structuredData(season, phase, builtAt, ogImageUrl)}
+>
+  <main class="season" data-phase={phase}>
+    <div class="card">
+      <h1 class="edge title">
+        <span>
+          <span data-chapter>{season.chapter}</span> <span data-name>{season.name}</span>
+        </span>
+      </h1>
+      <div
+        class="bar"
+        data-bar
+        role="progressbar"
+        aria-label={`Fortnite ${season.title} progress`}
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow={ended ? 100 : 0}
+        style={ended ? '--progress:1' : undefined}
+      >
+        <div class="fill"></div>
+        <p class="percent" data-nosnippet>
+          <span>
+            <span class="digits" data-percent>
+              {ended ? '100.000000' : '0.000000'}
+            </span>
+            <small>%</small>
+          </span>
+        </p>
+      </div>
+      <p class="edge handle" data-nosnippet>
+        <a href={profileUrl} target="_blank" rel="noopener me">
+          @{brand.handle}
+        </a>
+      </p>
+    </div>
+    <div class="time">
+      <p class="countdown" data-countdown data-nosnippet hidden={ended}>
+        {units.map((unit) => (
+          <span>
+            <span class="digits" data-unit>
+              00
+            </span>
+            <span class="unit">{unit}</span>
+          </span>
+        ))}
+      </p>
+      <p class="when">
+        <span data-when-label>{phaseLabel(phase)}</span>{' '}
+        <time data-date datetime={target.toISOString()}>
+          {formatUtcDate(target.getTime())}
+        </time>
+      </p>
+    </div>
+  </main>
+  <script src="../live.ts"></script>
+</Layout>

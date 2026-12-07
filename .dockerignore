@@ -1,0 +1,8 @@
+*
+!package.json
+!pnpm-lock.yaml
+!tsconfig.json
+!tsdown.config.ts
+!seasons.ts
+!src
+!assets
