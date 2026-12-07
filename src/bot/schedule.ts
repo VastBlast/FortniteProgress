@@ -1,7 +1,5 @@
 import type { Season } from '../season.ts';
 
-const DAY = 86_400_000;
-
 export interface Milestone {
   season: Season;
   percent: number;
@@ -21,8 +19,6 @@ export function upcomingMilestones(seasons: readonly Season[], now: number): Mil
     .filter(({ at }) => at > now);
 }
 
-export function postText({ season, percent, at }: Milestone): string {
-  const days = Math.round((season.end - at) / DAY);
-  const remaining = days > 0 ? ` [${days} ${days === 1 ? 'day' : 'days'} remaining]` : '';
-  return `${season.name} is ${percent}% complete.${remaining}`;
+export function postText({ season, percent }: Milestone): string {
+  return `Fortnite ${season.name} is ${percent}% complete.`;
 }
