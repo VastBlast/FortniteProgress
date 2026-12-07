@@ -1,0 +1,37 @@
+{
+  "name": "fortnite-progress",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "bot": "node --env-file-if-exists=.env src/bot/main.ts",
+    "render": "node scripts/render.ts",
+    "build": "astro build && tsdown",
+    "check": "tsc && oxlint && oxfmt --check",
+    "format": "oxfmt"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@xdevplatform/xdk": "^0.10.1"
+  },
+  "devDependencies": {
+    "@astrojs/compiler-rs": "^0.5.3",
+    "@types/node": "^26.6.11",
+    "astro": "^7.4.14",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "tsdown": "^0.23.8",
+    "typescript": "^7.0.2"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.26.0",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

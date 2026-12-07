@@ -1,0 +1,62 @@
+---
+import { brand, profileUrl } from '../../brand.ts';
+import { phaseAt } from '../../season.ts';
+import { builtAt, season } from '../build.ts';
+import Layout from '../Layout.astro';
+
+const phase = phaseAt(season, builtAt);
+const target = new Date(phase === 'upcoming' ? season.start : season.end);
+const units = ['d', 'h', 'm', 's'];
+---
+
+<Layout
+  title={`${season.title} Progress`}
+  description={`Watch Fortnite ${season.title} progress in real time, with a live progress bar and a countdown to the end of the season.`}
+>
+  <main class="season" data-phase={phase}>
+    <div class="card">
+      <h1 class="edge title">
+        <span>
+          <span data-chapter>{season.chapter}</span> <span data-name>{season.name}</span>
+        </span>
+      </h1>
+      <div class="bar" data-bar>
+        <div class="fill"></div>
+        <p class="percent">
+          <span>
+            <span class="digits" data-percent>
+              0.000000
+            </span>
+            <small>%</small>
+          </span>
+        </p>
+      </div>
+      <p class="edge handle">
+        <a href={profileUrl} target="_blank" rel="noopener">
+          @{brand.handle}
+        </a>
+      </p>
+    </div>
+    <div class="time">
+      <p class="countdown" data-when="upcoming live">
+        {units.map((unit) => (
+          <span>
+            <span class="digits" data-unit>
+              00
+            </span>
+            <span class="unit">{unit}</span>
+          </span>
+        ))}
+      </p>
+      <p class="when">
+        <span data-when="upcoming">until the season starts on</span>
+        <span data-when="live">until the season ends on</span>
+        <span data-when="ended">The season ended on</span>{' '}
+        <time data-date datetime={target.toISOString()}>
+          {target.toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' })}
+        </time>
+      </p>
+    </div>
+  </main>
+  <script src="../live.ts"></script>
+</Layout>

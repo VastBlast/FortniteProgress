@@ -1,0 +1,58 @@
+---
+import { Font } from 'astro:assets';
+import { CARD } from '../art/geometry.ts';
+import { logoSvg } from '../art/logo.ts';
+import { brand, profileUrl } from '../brand.ts';
+import { season } from './build.ts';
+import { cssVars, themeVars } from './theme.ts';
+import './styles.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { description } = Astro.props;
+const title = `${Astro.props.title} | ${brand.name}`;
+const logo = logoSvg({ background: 'var(--bg)', accent: 'var(--accent)' });
+---
+
+<!doctype html>
+<html lang="en" style={{ ...themeVars(season), ...cssVars(CARD, 'card-') }}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={season.background} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/avatar.png" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL('/avatar.png', Astro.site)} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:site" content={`@${brand.handle}`} />
+    <Font cssVariable="--font-burbank" preload />
+  </head>
+  <body>
+    <canvas class="sand" aria-hidden="true"></canvas>
+    <header class="band top">
+      <div>
+        <p class="brand">
+          <span aria-hidden="true" set:html={logo} />
+          {brand.name}
+        </p>
+        <a class="social" href={profileUrl} target="_blank" rel="noopener" aria-label={`@${brand.handle} on X`}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.6l5.24 6.93zm-1.29 19.5h2.04L6.49 3.24H4.3z"></path>
+          </svg>
+        </a>
+      </div>
+    </header>
+    <slot />
+    <footer class="band bottom">
+      <p>Not affiliated with Epic Games.</p>
+    </footer>
+    <script src="./sand.ts"></script>
+  </body>
+</html>
