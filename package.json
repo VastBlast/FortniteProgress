@@ -4,9 +4,11 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
     "bot": "node --env-file-if-exists=.env src/bot/main.ts",
+    "build:bot": "tsdown",
     "render": "node scripts/render.ts",
-    "build": "astro build && tsdown",
     "check": "tsc && oxlint && oxfmt --check",
     "format": "oxfmt"
   },
@@ -24,14 +26,8 @@
     "tsdown": "^0.23.8",
     "typescript": "^7.0.2"
   },
-  "devEngines": {
-    "packageManager": {
-      "name": "pnpm",
-      "version": "12.26.0",
-      "onFail": "download"
-    }
-  },
   "engines": {
     "node": ">=26"
-  }
+  },
+  "packageManager": "pnpm@12.26.0"
 }

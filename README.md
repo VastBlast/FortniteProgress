@@ -31,12 +31,15 @@ Requires Node 26 and pnpm.
 | Command                 |                                                                 |
 | ----------------------- | --------------------------------------------------------------- |
 | `pnpm dev`              | Site at http://localhost:4321                                   |
-| `pnpm render [percent]` | Render the newest season's post image and avatar to `out/`      |
+| `pnpm build`            | Build the static site to `dist/site`                            |
+| `pnpm preview`          | Serve the built site                                            |
 | `pnpm bot`              | Run the bot with `.env` (see `.env.example`); it posts for real |
-| `pnpm build`            | Build the site to `dist/site` and the bot to `dist/bot`         |
+| `pnpm build:bot`        | Bundle the bot to `dist/bot`                                    |
+| `pnpm render [percent]` | Render the newest season's post image and avatar to `out/`      |
 | `pnpm check`            | Typecheck, lint and check formatting                            |
 | `pnpm format`           | Format                                                          |
 
 ## Deploy
 
-[`compose.yaml`](compose.yaml) runs two services built from the [`Dockerfile`](Dockerfile): `site`, which serves the static build on port 80, and `bot`. Set the variables from [`.env.example`](.env.example) in the environment.
+- **Site**: static. Build with `pnpm build` and serve `dist/site`; the Node and pnpm versions are pinned in `.node-version` and `package.json`, and [`_headers`](src/site/public/_headers) sets caching and security headers on hosts that read it.
+- **Bot**: build the [`Dockerfile`](Dockerfile) and run it with the variables from [`.env.example`](.env.example). It is a long-running process with no ports.

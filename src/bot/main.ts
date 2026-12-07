@@ -7,6 +7,9 @@ import { createClient, createPost, isTransient, uploadImage } from './x.ts';
 const RETRY_DELAY = 60_000;
 const MAX_TIMER = 2 ** 31 - 1;
 
+// As a container's first process, Node would otherwise ignore the stop signal.
+process.on('SIGTERM', () => process.exit(0));
+
 const client = createClient();
 
 /** Like sleep, but safe for waits longer than Node's ~24.8 day timer limit. */

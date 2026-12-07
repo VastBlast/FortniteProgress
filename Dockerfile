@@ -6,27 +6,18 @@ RUN ln -s /opt/pnpm/pnpm /usr/local/bin/pnpm
 WORKDIR /app
 COPY package.json pnpm-lock.yaml ./
 
-FROM base AS source
+FROM base AS build
 RUN --mount=type=cache,id=pnpm,target=/pnpm pnpm install --frozen-lockfile --store-dir /pnpm
 COPY . .
+RUN pnpm build:bot
 
-FROM source AS site-build
-RUN pnpm exec astro build
-
-FROM source AS bot-build
-RUN pnpm exec tsdown
-
-FROM base AS bot-deps
+FROM base AS deps
 RUN --mount=type=cache,id=pnpm,target=/pnpm pnpm install --frozen-lockfile --prod --store-dir /pnpm
 
-FROM node:26-alpine AS bot
+FROM node:26-alpine
 WORKDIR /app
-COPY --from=bot-deps /app/node_modules node_modules
-COPY --from=bot-build /app/dist/bot dist
+COPY --from=deps /app/node_modules node_modules
+COPY --from=build /app/dist/bot dist
 COPY assets assets
 USER node
 CMD ["node", "dist/main.mjs"]
-
-FROM caddy:2-alpine AS site
-COPY Caddyfile /etc/caddy/Caddyfile
-COPY --from=site-build /app/dist/site /srv
