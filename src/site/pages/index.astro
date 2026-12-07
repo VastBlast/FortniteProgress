@@ -1,17 +1,21 @@
 ---
+import { OG } from '../../art/og.ts';
 import { brand, profileUrl } from '../../brand.ts';
-import { phaseAt } from '../../season.ts';
-import { builtAt, season } from '../build.ts';
+import { builtAt, ogImageUrl, phase, season } from '../build.ts';
 import Layout from '../Layout.astro';
+import { formatUtcDate, ogImageAlt, pageDescription, pageTitle, phaseLabel, structuredData } from '../seo.ts';
 
-const phase = phaseAt(season, builtAt);
 const target = new Date(phase === 'upcoming' ? season.start : season.end);
+const ended = phase === 'ended';
 const units = ['d', 'h', 'm', 's'];
 ---
 
 <Layout
-  title={`${season.title} Progress`}
-  description={`Watch Fortnite ${season.title} progress in real time, with a live progress bar and a countdown to the end of the season.`}
+  title={pageTitle(season, phase)}
+  description={pageDescription(season, phase)}
+  canonicalPath="/"
+  ogImage={{ url: ogImageUrl, width: OG.width, height: OG.height, alt: ogImageAlt(season, phase) }}
+  jsonLd={structuredData(season, phase, builtAt, ogImageUrl)}
 >
   <main class="season" data-phase={phase}>
     <div class="card">
@@ -20,25 +24,34 @@ const units = ['d', 'h', 'm', 's'];
           <span data-chapter>{season.chapter}</span> <span data-name>{season.name}</span>
         </span>
       </h1>
-      <div class="bar" data-bar>
+      <div
+        class="bar"
+        data-bar
+        role="progressbar"
+        aria-label={`Fortnite ${season.title} progress`}
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow={ended ? 100 : 0}
+        style={ended ? '--progress:1' : undefined}
+      >
         <div class="fill"></div>
-        <p class="percent">
+        <p class="percent" data-nosnippet>
           <span>
             <span class="digits" data-percent>
-              0.000000
+              {ended ? '100.000000' : '0.000000'}
             </span>
             <small>%</small>
           </span>
         </p>
       </div>
-      <p class="edge handle">
-        <a href={profileUrl} target="_blank" rel="noopener">
+      <p class="edge handle" data-nosnippet>
+        <a href={profileUrl} target="_blank" rel="noopener me">
           @{brand.handle}
         </a>
       </p>
     </div>
     <div class="time">
-      <p class="countdown" data-when="upcoming live">
+      <p class="countdown" data-countdown data-nosnippet hidden={ended}>
         {units.map((unit) => (
           <span>
             <span class="digits" data-unit>
@@ -49,11 +62,9 @@ const units = ['d', 'h', 'm', 's'];
         ))}
       </p>
       <p class="when">
-        <span data-when="upcoming">until the season starts on</span>
-        <span data-when="live">until the season ends on</span>
-        <span data-when="ended">The season ended on</span>{' '}
+        <span data-when-label>{phaseLabel(phase)}</span>{' '}
         <time data-date datetime={target.toISOString()}>
-          {target.toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' })}
+          {formatUtcDate(target.getTime())}
         </time>
       </p>
     </div>

@@ -2,6 +2,7 @@ import seasons from '../../seasons.ts';
 import { currentSeason, type Phase, phaseAt, progressAt, type Season } from '../season.ts';
 import { playIntro } from './intro.ts';
 import { burst } from './sand.ts';
+import { pageDescription, pageTitle, phaseLabel } from './seo.ts';
 import { themeVars } from './theme.ts';
 
 const INTRO_MS = 1200;
@@ -9,6 +10,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const localDate = new Intl.DateTimeFormat(undefined, {
   month: 'short',
   day: 'numeric',
+  year: 'numeric',
   hour: 'numeric',
   minute: '2-digit',
 });
@@ -20,8 +22,12 @@ const chapter = field('chapter');
 const name = field('name');
 const percent = field('percent');
 const bar = field('bar');
+const countdown = field('countdown');
+const whenLabel = field('when-label');
 const date = field('date');
 const units = [...main.querySelectorAll<HTMLElement>('[data-unit]')];
+const descriptionMeta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
 
 /** One fixed-width cell per character, since Burbank's digits differ in width. */
 function setDigits(element: HTMLElement, text: string) {
@@ -51,11 +57,18 @@ function show(season: Season, phase: Phase, target: number) {
   main.dataset.phase = phase;
   chapter.textContent = season.chapter;
   name.textContent = season.name;
+  countdown.hidden = phase === 'ended';
+  whenLabel.textContent = phaseLabel(phase);
   date.setAttribute('datetime', new Date(target).toISOString());
   date.textContent = localDate.format(target);
+  bar.setAttribute('aria-label', `Fortnite ${season.title} progress`);
+  document.title = pageTitle(season, phase);
+  descriptionMeta?.setAttribute('content', pageDescription(season, phase));
+  themeColorMeta?.setAttribute('content', season.background);
 }
 
 let shown: { season: Season; phase: Phase } | undefined;
+let lastAriaValue = '';
 /** When the bar starts filling: once the intro hands the card over. */
 let introStart = Number.POSITIVE_INFINITY;
 
@@ -75,6 +88,12 @@ function frame(time: number) {
   const progress = progressAt(season, now) * intro;
   bar.style.setProperty('--progress', String(progress));
   setDigits(percent, (progress * 100).toFixed(6));
+
+  const ariaValue = (progress * 100).toFixed(1);
+  if (ariaValue !== lastAriaValue) {
+    lastAriaValue = ariaValue;
+    bar.setAttribute('aria-valuenow', ariaValue);
+  }
 
   const seconds = Math.floor(Math.max(0, target - now) / 1000);
   const parts = [

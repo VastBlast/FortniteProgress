@@ -26,14 +26,31 @@ export function logoSvg({ background, accent }: Pick<Season, 'background' | 'acc
   );
 }
 
-/** Square and opaque: X fills transparency with white, which would fringe its circular crop. */
-export async function logoPng(season: Season, size = 1000): Promise<Buffer> {
+/** Square and opaque by default: X fills transparency with white, which would fringe its circular crop. */
+export async function logoPng(season: Season, size = 1000, { opaque = true } = {}): Promise<Buffer> {
   const image = new Image(size, size);
   image.src = Buffer.from(logoSvg(season));
   const canvas = createCanvas(size, size);
   const context = canvas.getContext('2d');
-  context.fillStyle = season.background;
-  context.fillRect(0, 0, size, size);
+  if (opaque) {
+    context.fillStyle = season.background;
+    context.fillRect(0, 0, size, size);
+  }
   context.drawImage(image, 0, 0);
   return canvas.encode('png');
+}
+
+/** Single-entry PNG-in-ICO favicon (transparent corners, matching favicon.svg on light and dark surfaces). */
+export async function logoIco(season: Season, size = 48): Promise<Buffer> {
+  const png = await logoPng(season, size, { opaque: false });
+  const header = Buffer.alloc(22);
+  header.writeUInt16LE(1, 2); // type: ICO
+  header.writeUInt16LE(1, 4); // count: 1 image
+  header[6] = size >= 256 ? 0 : size;
+  header[7] = size >= 256 ? 0 : size;
+  header.writeUInt16LE(1, 10); // colour planes
+  header.writeUInt16LE(32, 12); // bits per pixel
+  header.writeUInt32LE(png.length, 14);
+  header.writeUInt32LE(header.length, 18);
+  return Buffer.concat([header, png]);
 }

@@ -270,10 +270,8 @@ a:hover {
   width: 0.26em;
 }
 
-.season[data-phase='upcoming'] [data-when]:not([data-when~='upcoming']),
-.season[data-phase='live'] [data-when]:not([data-when~='live']),
-.season[data-phase='ended'] [data-when]:not([data-when~='ended']) {
-  display: none;
+[hidden] {
+  display: none !important;
 }
 
 .lost {

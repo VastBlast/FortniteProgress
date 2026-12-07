@@ -5,6 +5,7 @@ export default defineConfig({
   site: brand.url,
   srcDir: 'src/site',
   outDir: 'dist/site',
+  build: { inlineStylesheets: 'always' },
   fonts: [
     {
       provider: fontProviders.local(),

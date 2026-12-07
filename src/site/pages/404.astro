@@ -1,8 +1,9 @@
 ---
+import { brand } from '../../brand.ts';
 import Layout from '../Layout.astro';
 ---
 
-<Layout title="Not found" description="This page doesn't exist.">
+<Layout title={`Page not found | ${brand.name}`} description="This page doesn't exist." noindex>
   <main class="lost">
     <h1>Page not found</h1>
     <a href="/">Back to the countdown</a>
