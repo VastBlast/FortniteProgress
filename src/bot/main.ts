@@ -25,11 +25,7 @@ async function publish(milestone: Milestone, staleAt: number) {
   let mediaId: string | undefined;
   for (;;) {
     try {
-      mediaId ??= await uploadImage(
-        client,
-        await renderProgressCard(milestone.season, milestone.percent),
-        `${label} progress bar`,
-      );
+      mediaId ??= await uploadImage(client, await renderProgressCard(milestone.season, milestone.percent));
       console.log(`Posted ${label} (${await createPost(client, postText(milestone), mediaId)})`);
       return;
     } catch (error) {

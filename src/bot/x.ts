@@ -21,10 +21,9 @@ export function isTransient(error: unknown): boolean {
   return !(error instanceof ApiError) || error.status === 0 || error.status === 429 || error.status >= 500;
 }
 
-export async function uploadImage(client: Client, png: Buffer, altText: string): Promise<string> {
+export async function uploadImage(client: Client, png: Buffer): Promise<string> {
   const { data, errors } = await client.media.upload({ media: png.toString('base64'), mediaCategory: 'tweet_image' });
   if (!data) throw new Error('Media upload returned no id', { cause: errors });
-  await client.media.createMetadata({ id: data.id, metadata: { altText: { text: altText } } });
   return data.id;
 }
 
