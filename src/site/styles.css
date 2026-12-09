@@ -8,7 +8,11 @@
   --frame-inset: calc(var(--content) * var(--card-frame) / var(--card-width));
   --ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
   --display: var(--font-burbank);
-  /* Whatever shows past the page, as when a mobile browser overscrolls or draws its bars over it, runs on from the bands. */
+  /*
+   * Mobile browsers fill whatever shows past the page, behind their bars and when overscrolled, with the page colour, so
+   * it's the bands' colour for header and footer to run on into. Body stays transparent: WebKit lays its background
+   * over this one to get that colour.
+   */
   background: var(--band);
   color: var(--text);
   font: 400 1rem/1.5 var(--ui);
@@ -22,13 +26,20 @@
 }
 
 body {
+  position: relative;
   display: grid;
   grid-template-rows: auto 1fr auto;
   min-height: 100dvh;
   margin: 0;
-  /* Isolated so the sand, at z-index -1, draws over this background rather than under it. */
-  isolation: isolate;
+}
+
+/* The page itself, under the sand and the bands. */
+body::before {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
   background: var(--bg);
+  content: '';
 }
 
 h1,
