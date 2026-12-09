@@ -4,7 +4,7 @@ import { CARD } from '../art/geometry.ts';
 import { logoSvg } from '../art/logo.ts';
 import { brand, profileUrl } from '../brand.ts';
 import { season } from './build.ts';
-import { cssVars, themeVars } from './theme.ts';
+import { bandColor, cssVars, themeVars } from './theme.ts';
 import './styles.css';
 
 interface Props {
@@ -31,7 +31,7 @@ const logo = logoSvg({ background: 'var(--bg)', accent: 'var(--accent)' });
     {canonical && <link rel="canonical" href={canonical} />}
     <meta name="robots" content={noindex ? 'noindex' : 'index, follow, max-image-preview:large'} />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content={season.background} />
+    <meta name="theme-color" content={bandColor(season.background)} />
     <Font cssVariable="--font-burbank" preload />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

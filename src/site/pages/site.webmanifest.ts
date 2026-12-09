@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { brand } from '../../brand.ts';
 import { phase, season } from '../build.ts';
 import { pageDescription } from '../seo.ts';
+import { bandColor } from '../theme.ts';
 
 export const GET: APIRoute = () => {
   const manifest = {
@@ -12,7 +13,7 @@ export const GET: APIRoute = () => {
     scope: '/',
     display: 'standalone',
     background_color: season.background,
-    theme_color: season.background,
+    theme_color: bandColor(season.background),
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

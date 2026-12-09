@@ -3,7 +3,7 @@ import { currentSeason, type Phase, phaseAt, progressAt, type Season } from '../
 import { playIntro } from './intro.ts';
 import { burst } from './sand.ts';
 import { pageDescription, pageTitle, phaseLabel } from './seo.ts';
-import { themeVars } from './theme.ts';
+import { bandColor, themeVars } from './theme.ts';
 
 const INTRO_MS = 1200;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -64,7 +64,7 @@ function show(season: Season, phase: Phase, target: number) {
   bar.setAttribute('aria-label', `Fortnite ${season.title} progress`);
   document.title = pageTitle(season, phase);
   descriptionMeta?.setAttribute('content', pageDescription(season, phase));
-  themeColorMeta?.setAttribute('content', season.background);
+  themeColorMeta?.setAttribute('content', bandColor(season.background));
 }
 
 let shown: { season: Season; phase: Phase } | undefined;

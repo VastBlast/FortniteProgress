@@ -2,14 +2,14 @@
   color-scheme: dark;
   --text: #fff;
   --muted: rgb(255 255 255 / 55%);
-  --band: color-mix(in oklab, var(--bg), black 45%);
   --gutter: clamp(0.75rem, 4vw, 3rem);
   /* Page width, and the inset that lines header and footer up with the card's frame. */
   --content: min(100% - 2 * var(--gutter), 64rem);
   --frame-inset: calc(var(--content) * var(--card-frame) / var(--card-width));
   --ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
   --display: var(--font-burbank);
-  background: var(--bg);
+  /* Whatever shows past the page, as when a mobile browser overscrolls or draws its bars over it, runs on from the bands. */
+  background: var(--band);
   color: var(--text);
   font: 400 1rem/1.5 var(--ui);
   -webkit-font-smoothing: antialiased;
@@ -26,6 +26,9 @@ body {
   grid-template-rows: auto 1fr auto;
   min-height: 100dvh;
   margin: 0;
+  /* Isolated so the sand, at z-index -1, draws over this background rather than under it. */
+  isolation: isolate;
+  background: var(--bg);
 }
 
 h1,
